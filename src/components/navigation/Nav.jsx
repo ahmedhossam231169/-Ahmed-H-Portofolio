@@ -9,7 +9,7 @@ import ThemeToggle from '../ui/ThemeToggle'
 const EASE = [0.16, 1, 0.3, 1]
 
 // The work index is a page of its own, so it is a real link, not a section anchor.
-const PAGE = { id: 'projects', index: '06', label: 'Projects', href: '/projects' }
+const PAGE = { id: 'projects', index: '06', label: 'Projects', href: '/projects', compact: true }
 const onProjects = window.location.pathname.replace(/\/+$/, '') === '/projects'
 
 /**
@@ -97,7 +97,7 @@ export default function Nav() {
         </a>
 
         {/* desktop index */}
-        <ol className="hidden items-center gap-8 md:flex">
+        <ol className="hidden items-center gap-4 md:flex xl:gap-8">
           {items.map((s) => {
             const isActive = onProjects ? s.id === PAGE.id : active === s.id
             return (
@@ -121,7 +121,7 @@ export default function Nav() {
                     )}
                     <span className={`h-px w-[6px] ${isActive ? 'opacity-0' : 'bg-dim'}`} />
                   </span>
-                  <span className="text-dim">{s.index}</span>
+                  <span className={`text-dim ${s.compact ? 'hidden xl:inline' : ''}`}>{s.index}</span>
                   {s.label}
                 </a>
               </li>
