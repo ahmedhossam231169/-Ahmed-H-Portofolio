@@ -9,6 +9,7 @@ import Journey from './sections/Journey/Journey'
 import Projects from './sections/Projects/Projects'
 import Skills from './sections/Skills/Skills'
 import Contact from './sections/Contact/Contact'
+import ProjectsPage from './sections/ProjectsPage/ProjectsPage'
 import { ScrollTrigger } from './animations/gsap'
 import { initLenis } from './animations/scroll/lenis'
 import { useReducedMotion } from './hooks/useReducedMotion'
@@ -20,6 +21,10 @@ import { supportsWebGL } from './utils/device'
 // The 3D scene is a separate chunk and loads after first paint.
 const CodeArchitecture = lazy(() => import('./three/CodeArchitecture/CodeArchitecture'))
 const motionFeatures = () => import('./utils/motionFeatures').then((m) => m.default)
+
+// /projects is a second page on the same shell: nav, cursor, smooth scroll, the grain and the
+// 3D backdrop are shared, and only <main> changes. The rewrite that serves it is in vercel.json.
+const onProjects = window.location.pathname.replace(/\/+$/, '') === '/projects'
 
 function shouldPlayIntro() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
@@ -33,7 +38,7 @@ function shouldPlayIntro() {
 export default function App() {
   const reduced = useReducedMotion()
   const finePointer = useMediaQuery('(hover: hover) and (pointer: fine)')
-  const [intro, setIntro] = useState(shouldPlayIntro)
+  const [intro, setIntro] = useState(() => !onProjects && shouldPlayIntro())
   const [scene, setScene] = useState(false)
 
   // Intro skipped (repeat visit / reduced motion) → hand over immediately.
@@ -115,12 +120,18 @@ export default function App() {
       <Nav />
 
       <main id="main" className="relative z-10">
-        <Hero />
-        <About />
-        <Journey />
-        <Projects />
-        <Skills />
-        <Contact />
+        {onProjects ? (
+          <ProjectsPage />
+        ) : (
+          <>
+            <Hero />
+            <About />
+            <Journey />
+            <Projects />
+            <Skills />
+            <Contact />
+          </>
+        )}
       </main>
 
       <div aria-hidden="true" className="grain" />
