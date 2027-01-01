@@ -14,7 +14,7 @@ export const site = {
 
   socials: [
     { label: 'GitHub', href: 'https://github.com/ahmedhossam231169' },
-    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ahmed-hossam-843391366' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ahmedhossam-dev' },
   ],
 
   // shown as a small meta label in the hero and under About
