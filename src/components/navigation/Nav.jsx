@@ -8,12 +8,19 @@ import ThemeToggle from '../ui/ThemeToggle'
 
 const EASE = [0.16, 1, 0.3, 1]
 
+// The work index is a page of its own, so it is a real link, not a section anchor.
+const PAGE = { id: 'projects', index: '06', label: 'Projects', href: '/projects' }
+const onProjects = window.location.pathname.replace(/\/+$/, '') === '/projects'
+
 /**
  * System bar. Hides on intentional downward scroll (> 8px past the hero),
  * returns on upward scroll, and always returns when anything inside gets focus.
  */
 export default function Nav() {
   const active = useStore('section')
+  const items = [...sections.map((s) => ({ ...s, href: `#${s.id}` })), PAGE]
+  // On /projects the numbered sections live on the home page.
+  const hrefFor = (s) => (onProjects && s.href.startsWith('#') ? `/${s.href}` : s.href)
   const introDone = useStore('introDone')
   const [hidden, setHidden] = useState(false)
   const [open, setOpen] = useState(false)
@@ -52,7 +59,9 @@ export default function Nav() {
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
 
-  const go = (e, id) => {
+  const go = (e, id, href) => {
+    // A link that leaves this page (or a section that is not here) is followed normally.
+    if (onProjects || !href || !href.startsWith('#')) return
     e.preventDefault()
     setOpen(false)
     scrollToTarget(`#${id}`)
@@ -75,11 +84,11 @@ export default function Nav() {
     >
       <nav aria-label="Primary" className="gutter flex h-[var(--nav-h)] items-center justify-between gap-6">
         <a
-          href="#top"
-          onClick={(e) => go(e, 'top')}
+          href={onProjects ? '/' : '#top'}
+          onClick={(e) => go(e, 'top', onProjects ? '/' : '#top')}
           className="group flex items-center gap-3"
           data-cursor="link"
-          aria-label={`${site.name} — back to top`}
+          aria-label={`${site.name} — ${onProjects ? 'back to home' : 'back to top'}`}
         >
           <Mark />
           <span className="meta hidden text-mute transition-colors group-hover:text-fg sm:inline">
@@ -89,13 +98,13 @@ export default function Nav() {
 
         {/* desktop index */}
         <ol className="hidden items-center gap-8 md:flex">
-          {sections.map((s) => {
-            const isActive = active === s.id
+          {items.map((s) => {
+            const isActive = onProjects ? s.id === PAGE.id : active === s.id
             return (
               <li key={s.id}>
                 <a
-                  href={`#${s.id}`}
-                  onClick={(e) => go(e, s.id)}
+                  href={hrefFor(s)}
+                  onClick={(e) => go(e, s.id, hrefFor(s))}
                   aria-current={isActive ? 'location' : undefined}
                   data-cursor="link"
                   className={`meta relative flex items-center gap-2 py-2 transition-colors duration-300 ${
@@ -148,7 +157,7 @@ export default function Nav() {
             className="gutter fixed inset-x-0 top-[var(--nav-h)] bottom-0 flex flex-col justify-between bg-bg pb-8 md:hidden"
           >
             <ol className="mt-8 border-t border-line">
-              {sections.map((s, i) => (
+              {items.map((s, i) => (
                 <m.li
                   key={s.id}
                   initial={{ opacity: 0, y: 16 }}
@@ -157,15 +166,17 @@ export default function Nav() {
                   className="border-b border-line"
                 >
                   <a
-                    href={`#${s.id}`}
-                    onClick={(e) => go(e, s.id)}
-                    aria-current={active === s.id ? 'location' : undefined}
+                    href={hrefFor(s)}
+                    onClick={(e) => go(e, s.id, hrefFor(s))}
+                    aria-current={(onProjects ? s.id === PAGE.id : active === s.id) ? 'location' : undefined}
                     className="flex items-baseline justify-between py-5"
                   >
                     <span className="text-[clamp(2rem,10vw,3.5rem)] font-medium leading-none tracking-[-0.04em] uppercase">
                       {s.label}
                     </span>
-                    <span className={`meta ${active === s.id ? 'text-accent' : 'text-dim'}`}>{s.index}</span>
+                    <span className={`meta ${(onProjects ? s.id === PAGE.id : active === s.id) ? 'text-accent' : 'text-dim'}`}>
+                      {s.index}
+                    </span>
                   </a>
                 </m.li>
               ))}
